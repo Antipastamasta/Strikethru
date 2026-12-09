@@ -1,8 +1,8 @@
 {
-  "name": "lattice",
+  "name": "strikethrough",
   "version": "1.0.0",
   "private": true,
-  "description": "Lattice puzzle game: web page plus Capacitor iOS/Android app",
+  "description": "Strikethrough puzzle game: web page plus Capacitor iOS/Android app",
   "scripts": {
     "build": "python3 build.py",
     "sync": "python3 build.py && npx cap sync"

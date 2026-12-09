@@ -1,4 +1,6 @@
-# Lattice
+# Strikethrough
+
+(Formerly called Lattice.)
 
 A minimalist puzzle game. Draw straight lines between dots on a 6×6 lattice, starting at the green dot and ending at the red one. Slice every coloured circle without your lines crossing, in as few lines as possible.
 

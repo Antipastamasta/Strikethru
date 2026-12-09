@@ -1,6 +1,6 @@
 {
-  "name": "Lattice",
-  "short_name": "Lattice",
+  "name": "Strikethrough",
+  "short_name": "Strikethrough",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

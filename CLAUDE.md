@@ -1,10 +1,10 @@
-# Lattice: handoff notes for Claude
+# Strikethrough: handoff notes for Claude
 
 Read this first in any new session. It holds what the code alone doesn't tell you: decisions, preferences and where the launch stands. Keep it current when any of that changes.
 
 ## The project
 
-Lattice is a minimalist puzzle game by Michael (GitHub `Antipastamasta`), published under his single-member company **Lone Light Games LLC** (renamed from Lone Light Gaming L.L.C. on 2026-12-09; NJ entity ID unchanged, bundle ID keeps `lonelightgaming`). On a 6×6 lattice of dots, the player draws straight lines from the green dot to the red dot. Every coloured circle must be sliced, lines may not cross, and the goal is the fewest lines (par).
+Strikethrough (called Lattice until 2026-12-09) is a minimalist puzzle game by Michael (GitHub `Antipastamasta`), published under his single-member company **Lone Light Games LLC** (renamed from Lone Light Gaming L.L.C. on 2026-12-09; NJ entity ID unchanged, bundle ID keeps `lonelightgaming`). On a 6×6 lattice of dots, the player draws straight lines from the green dot to the red dot. Every coloured circle must be sliced, lines may not cross, and the goal is the fewest lines (par).
 
 - Live web version (GitHub Pages, `main` branch root): https://antipastamasta.github.io/LatticeGame/ (the path is case-sensitive)
 - Playable Claude artifact: https://claude.ai/artifact/2cFxVN2XhduRwnKXFtu1jw. Its source is `src/game.html` exactly (in the Claude project it also lives at `/mnt/project-files/lattice-demo/index.html`).
@@ -18,6 +18,7 @@ Michael works on a Windows PC with no Mac and tests on his iPhone. He is new to 
 - Edit only `src/game.html` for the game, then run `python3 build.py`. Never hand-edit `index.html` or `www/`.
 - Game rules, generator and solver live in the first `<script>` of `src/game.html` and must stay DOM-free.
 - Don't change the sounds or the haptics feel without being asked. Michael approved them after many rounds: soft hollow wooden "tok" clicks (tenor, no noise), pentatonic chimes, no swish/hiss/snare textures anywhere. Sounds are synthesized in the `SFX` script; haptics are in `HAPTIC`.
+- The name is **Strikethrough** (Michael, 2026-12-09), shown as a wordmark: Bricolage Grotesque bold, struck by one game line from a green start ring to a red finish ring, with a background-coloured halo that cuts a gap through the letters. It lives in `.wordmark` / `.wm-*` in `src/game.html`; the SVG is laid out in hundredths of an em for a word about 6.2em wide, so re-tune it if the name, font or letter-spacing changes. Internal IDs (bundle ID, product ID, `lattice.*` localStorage keys, repo name) still say lattice on purpose: renaming the storage keys would wipe players' progress and unlock.
 - Fixed decisions: grid locked at 6×6 (keep the resize logic in code); par ranges Easy 2-4, Medium 3-5, Hard 4-6, Expert 5-7; the difficulty picker sits inline with the Lines, Par and Left stats; title screen has Play and How to play with no tagline; How to play is an animated slideshow.
 
 ## Files
@@ -30,7 +31,7 @@ Michael works on a Windows PC with no Mac and tests on his iPhone. He is new to 
 | `www/` | Built app bundle. Not committed; Codemagic builds it. |
 | `fonts/` | Bricolage Grotesque and IBM Plex Mono (latin woff2) with their SIL OFL licenses. |
 | `privacy.html`, `support.html`, `pages.css` | Store-required pages on GitHub Pages. |
-| `capacitor.config.json`, `package.json` | Capacitor 8 app setup (app ID `com.lonelightgaming.lattice`). |
+| `capacitor.config.json`, `package.json` | Capacitor 8 app setup (app ID `com.lonelightgaming.lattice`, display name Strikethrough). |
 | `ios/` | Native iOS project (Swift Package Manager, no CocoaPods). iPhone only, portrait only. |
 | `assets/` | Icon source (`icon.svg`, rendered to `icon-only.png` 1024px) and plain splash images for `npx capacitor-assets generate --ios`. |
 | `codemagic.yaml` | Cloud build: signs the iOS app and uploads it to TestFlight. |
@@ -60,13 +61,14 @@ Waiting on Michael:
 - NJ amendment filed 2026-12-09: new name Lone Light Games LLC, main business and member address now Northwest's mail-forwarding address in Branchburg, NJ (registered agent: Northwest). Next: update Northwest, IRS (name-change letter + Form 8822-B), NJ Taxation; open the business bank account; update Dun & Bradstreet; ask Apple Developer Support to change the legal entity name; then Apple's bank, W-9 and Small Business Program forms.
 - Sign up for Codemagic (with GitHub) and RevenueCat.
 - A support email address for `support.html` (currently the placeholder `SUPPORT_EMAIL`).
-- Check the name "Lattice" on the App Store and in USPTO search; fallback "Lattice: Line Puzzle".
+- Check the name "Strikethrough" on the App Store and in USPTO search (a likely fallback is "Strikethrough: Line Puzzle").
+- Decide whether to keep the bundle ID `com.lonelightgaming.lattice` (invisible to players) or change it before the App ID is registered, and whether to rename the GitHub repo (that would change the live URL).
 
 ## App Store setup (Michael's clicks, in order)
 
 1. developer.apple.com > Certificates, IDs & Profiles > Identifiers > + > App ID `com.lonelightgaming.lattice` (In-App Purchase is on by default).
 2. App Store Connect > Users and Access > Integrations > App Store Connect API > + key with App Manager role. Download the .p8 once and note the Key ID and Issuer ID.
-3. Codemagic > Team settings > Integrations > Developer Portal: add that key, named exactly `Lattice App Store Connect`.
+3. Codemagic > Team settings > Integrations > Developer Portal: add that key, named exactly `Strikethrough App Store Connect`.
 4. Codemagic > Team settings > codemagic.yaml settings > Code signing identities > iOS certificates > Generate certificate (Apple Distribution, that key). Download it, then upload it on the Upload tab with its password.
 5. developer.apple.com > Profiles > + > App Store Connect distribution, for the App ID and the Codemagic certificate. Then Codemagic > iOS provisioning profiles > Fetch profiles and download it.
 6. App Store Connect > Apps > + New App with that bundle ID. Monetization > In-App Purchases > Non-Consumable `lattice_full_unlock` at $2.99, display name "Endless puzzles".

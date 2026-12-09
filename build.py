@@ -28,7 +28,7 @@ FONTS = f"""@font-face {{ font-family: "Bricolage Grotesque"; font-style: normal
 WEB_HEAD = """<meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="apple-mobile-web-app-title" content="Lattice">
+<meta name="apple-mobile-web-app-title" content="Strikethrough">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="manifest" href="manifest.webmanifest">"""

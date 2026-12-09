@@ -1,13 +1,13 @@
-# Codemagic cloud builds for Lattice (https://codemagic.io). No Mac needed.
+# Codemagic cloud builds for Strikethrough (https://codemagic.io). No Mac needed.
 #
 # One-time setup in Codemagic (see CLAUDE.md, "App Store setup"):
 #   - Team settings > Integrations > Developer Portal: add the App Store Connect API key,
-#     named exactly "Lattice App Store Connect".
+#     named exactly "Strikethrough App Store Connect".
 #   - Team settings > codemagic.yaml settings > Code signing identities:
 #     an Apple Distribution certificate and an App Store provisioning profile
 #     for com.lonelightgaming.lattice.
 #
-# Start a build: Codemagic > Lattice > Start new build > "iOS to TestFlight".
+# Start a build: Codemagic > Strikethrough > Start new build > "iOS to TestFlight".
 
 workflows:
   ios-testflight:
@@ -15,7 +15,7 @@ workflows:
     instance_type: mac_mini_m2
     max_build_duration: 45
     integrations:
-      app_store_connect: Lattice App Store Connect
+      app_store_connect: Strikethrough App Store Connect
     environment:
       ios_signing:
         distribution_type: app_store
