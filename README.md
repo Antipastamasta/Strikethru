@@ -1,4 +1,4 @@
-# Strikethrough
+# Strikethru
 
 (Formerly called Lattice.)
 

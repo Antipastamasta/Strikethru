@@ -1,8 +1,8 @@
 {
-  "name": "strikethrough",
+  "name": "strikethru",
   "version": "1.0.0",
   "private": true,
-  "description": "Strikethrough puzzle game: web page plus Capacitor iOS/Android app",
+  "description": "Strikethru puzzle game: web page plus Capacitor iOS/Android app",
   "scripts": {
     "build": "python3 build.py",
     "sync": "python3 build.py && npx cap sync"
