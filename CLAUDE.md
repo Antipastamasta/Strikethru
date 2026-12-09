@@ -4,7 +4,7 @@ Read this first in any new session. It holds what the code alone doesn't tell yo
 
 ## The project
 
-Lattice is a minimalist puzzle game by Michael (GitHub `Antipastamasta`), published under his single-member company **Lone Light Gaming LLC**. On a 6×6 lattice of dots, the player draws straight lines from the green dot to the red dot. Every coloured circle must be sliced, lines may not cross, and the goal is the fewest lines (par).
+Lattice is a minimalist puzzle game by Michael (GitHub `Antipastamasta`), published under his single-member company **Lone Light Games LLC** (renamed from Lone Light Gaming L.L.C. on 2026-12-09; NJ entity ID unchanged, bundle ID keeps `lonelightgaming`). On a 6×6 lattice of dots, the player draws straight lines from the green dot to the red dot. Every coloured circle must be sliced, lines may not cross, and the goal is the fewest lines (par).
 
 - Live web version (GitHub Pages, `main` branch root): https://antipastamasta.github.io/LatticeGame/ (the path is case-sensitive)
 - Playable Claude artifact: https://claude.ai/artifact/2cFxVN2XhduRwnKXFtu1jw. Its source is `src/game.html` exactly (in the Claude project it also lives at `/mnt/project-files/lattice-demo/index.html`).
@@ -53,11 +53,11 @@ Free: 5 fixed puzzles per difficulty (`FREE_SEEDS`, 20 total). A one-time **non-
 ## Launch status (update as steps finish)
 
 Done:
-- Apple Developer membership exists, owned by Lone Light Gaming LLC (organization account).
+- Apple Developer membership exists, owned by the LLC (organization account; Apple still shows the old name until D&B and Apple Support update it).
 - iOS project, real purchase flow, icon, splash, fonts, Codemagic file, privacy and support pages (October 2026).
 
 Waiting on Michael:
-- He has moved (by November 2026) and switched the LLC's NJ registered agent to Northwest Registered Agent. Next: update the LLC's main business address with NJ (Certificate of Amendment or annual report), IRS Form 8822-B and NJ Taxation, then open a business bank account, update Dun & Bradstreet, and do Apple's bank, tax (W-9) and Small Business Program forms.
+- NJ amendment filed 2026-12-09: new name Lone Light Games LLC, main business and member address now Northwest's mail-forwarding address in Branchburg, NJ (registered agent: Northwest). Next: update Northwest, IRS (name-change letter + Form 8822-B), NJ Taxation; open the business bank account; update Dun & Bradstreet; ask Apple Developer Support to change the legal entity name; then Apple's bank, W-9 and Small Business Program forms.
 - Sign up for Codemagic (with GitHub) and RevenueCat.
 - A support email address for `support.html` (currently the placeholder `SUPPORT_EMAIL`).
 - Check the name "Lattice" on the App Store and in USPTO search; fallback "Lattice: Line Puzzle".
