@@ -23,7 +23,7 @@ body { font-family: var(--body); padding: 20px 16px 32px; }
 /* Header: row 1 is back button, wordmark and the puzzle label (free-puzzle pips or #seed) pushed right;
    row 2 is the stats spread across the full width, difficulty on the left. */
 header { display: grid; gap: 14px; }
-h1 { font-family: var(--display); font-weight: 700; font-size: 30px; letter-spacing: -0.02em; margin: 0; line-height: 1; }
+h1 { font-family: var(--display); font-weight: 700; font-size: 36px; letter-spacing: -0.02em; margin: 0; line-height: 1; }
 /* Free-puzzle pips (or #seed once unlocked) sit in the stats row as their own column. */
 .puzzle-id { justify-items: center; text-align: center; }
 .puzzle-id b { display: flex; align-items: center; justify-content: center; min-height: 1em; }
@@ -91,8 +91,8 @@ select { padding: 7px 12px; }
 .next-halo { animation: pulse 1.6s ease-in-out infinite; }
 @keyframes draw { from { opacity: 0; } to { opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { .next-halo, .seg.new, .win { animation: none; } .circle-piece { transition: none; } }
-@media (max-width: 380px) { header { gap: 6px; } h1 { font-size: 22px !important; } .stats { gap: 8px !important; } .stat span { letter-spacing: .04em; } .home-btn { width: 28px; height: 28px; } }
-@media (max-width: 420px) { h1 { font-size: 26px; } .stats { gap: 12px; } .stat b { font-size: 19px; } }
+@media (max-width: 380px) { header { gap: 6px; } h1 { font-size: 27px !important; } .stats { gap: 8px !important; } .stat span { letter-spacing: .04em; } .home-btn { width: 28px; height: 28px; } }
+@media (max-width: 420px) { h1 { font-size: 31px; } .stats { gap: 12px; } .stat b { font-size: 19px; } }
 .help-row { display: flex; justify-content: center; border-top: 1px solid var(--line); padding-top: 14px; }
 .help-btn { display: inline-flex; align-items: center; gap: 8px; }
 .help-btn i { font-style: normal; font-family: var(--display); font-weight: 700; width: 20px; height: 20px; border-radius: 50%; background: var(--ink); color: var(--paper); display: grid; place-items: center; font-size: 13px; }
