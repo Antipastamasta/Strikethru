@@ -4,7 +4,7 @@ Read this first in any new session. It holds what the code alone doesn't tell yo
 
 ## The project
 
-Strikethru (called Lattice until 2026-12-09, and briefly Strikethrough) is a minimalist puzzle game by Michael (GitHub `Antipastamasta`), published under his single-member company **Lone Light Games LLC** (renamed from Lone Light Gaming L.L.C. on 2026-12-09; NJ entity ID unchanged, bundle ID keeps `lonelightgaming`). On a 6×6 lattice of dots, the player draws straight lines from the green dot to the red dot. Every coloured circle must be sliced, lines may not cross, and the goal is the fewest lines (par).
+Strikethru (called Lattice until 2026-12-09, and briefly Strikethrough) is a minimalist puzzle game by Michael (GitHub `Antipastamasta`), published under his single-member company **Lone Light Games LLC** (renamed from Lone Light Gaming L.L.C. on 2026-12-09; NJ entity ID unchanged; the bundle ID now uses `lonelightgames` too). On a 6×6 lattice of dots, the player draws straight lines from the green dot to the red dot. Every coloured circle must be sliced, lines may not cross, and the goal is the fewest lines (par).
 
 - Live web version (GitHub Pages, `main` branch root): https://antipastamasta.github.io/Strikethru/ (the path is case-sensitive). Repo: https://github.com/Antipastamasta/Strikethru (Michael renamed it from LatticeGame on 2026-12-09; GitHub redirects old repo links, but the old Pages address `/LatticeGame/` no longer serves the game).
 - Playable Claude artifact: https://claude.ai/artifact/2cFxVN2XhduRwnKXFtu1jw. Its source is `src/game.html` exactly (in the Claude project it also lives at `/mnt/project-files/lattice-demo/index.html`; the folder kept its old name).
