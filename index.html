@@ -50,13 +50,9 @@ h1 { font-family: var(--display); font-weight: 700; font-size: 36px; letter-spac
 /* Free-puzzle pips (or #seed once unlocked) sit in the stats row as their own column. */
 .puzzle-id { position: relative; justify-items: center; text-align: center; }
 .pid-free { display: grid; gap: 2px; justify-items: center; }
-.pid-free[hidden], .pid-btn[hidden] { display: none; }
+.pid-free[hidden], .pid-full[hidden] { display: none; }
+.pid-full { display: grid; gap: 2px; justify-items: center; }
 .pid-free b { display: flex; align-items: center; justify-content: center; min-height: 1em; }
-.pid-btn { text-align: center; justify-items: center; }
-.pid-btn span { justify-content: center; }
-.pid-btn[aria-expanded="true"] svg { transform: rotate(180deg); }
-.pid-menu { left: 50%; margin-left: -112px; min-width: 224px; }
-.pid-menu .diff-opt { grid-template-columns: 1fr; }
 .code-input { box-sizing: border-box; width: 100%; max-width: 260px; font: 500 28px var(--mono); letter-spacing: .14em; text-align: center; padding: 12px 14px; border: 1px solid var(--line); border-radius: 14px; background: var(--bg); color: var(--ink); }
 .code-input:focus { outline: 2px solid var(--ink); outline-offset: 1px; }
 .stats { display: flex; justify-content: space-between; align-items: flex-end; padding-top: 12px; border-top: 1px solid var(--line); }
@@ -67,12 +63,30 @@ h1 { font-family: var(--display); font-weight: 700; font-size: 36px; letter-spac
 .board-wrap { position: relative; background: var(--paper); border: 1px solid var(--line); border-radius: 14px; aspect-ratio: 1; max-width: 100%; overflow: hidden; }
 svg#board { display: block; width: 100%; height: 100%; touch-action: none; user-select: none; -webkit-user-select: none; cursor: crosshair; }
 
-.msg { min-height: 22px; font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--muted); text-align: center; transition: color .2s; }
-.msg.bad { color: var(--bad); }
-.msg.good { color: var(--good); font-weight: 600; }
+/* Short notes (a blocked move, a missed circle, link copied) float over the bottom of the board, then fade. */
+.board-wrap { position: relative; }
+.msg { position: absolute; left: 50%; bottom: 12px; transform: translate(-50%, 4px); max-width: calc(100% - 32px); box-sizing: border-box; padding: 7px 14px; border-radius: 999px; background: var(--ink); color: var(--paper); font-size: 13.5px; line-height: 1.3; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; opacity: 0; pointer-events: none; transition: opacity .25s, transform .25s; }
+.msg.show { opacity: 1; transform: translate(-50%, 0); }
+.msg.bad { background: var(--bad); }
+.msg.good { background: var(--good); }
 
 .controls { display: flex; gap: 8px; flex-wrap: nowrap; justify-content: center; }
 .controls button { white-space: nowrap; flex: 0 1 auto; min-width: 0; }
+.controls-2 { margin-top: -6px; }
+.controls-2 button { flex: 1 1 0; max-width: 200px; }
+.share-btn { display: inline-flex; align-items: center; gap: 6px; }
+.share-ico { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; margin-top: -2px; }
+.top-actions { justify-self: end; display: flex; gap: 2px; position: relative; }
+.icon-btn { width: 32px; height: 32px; padding: 0; border-radius: 50%; display: grid; place-items: center; border-color: transparent; background: transparent; color: var(--ink); }
+.icon-btn:hover:not(:disabled) { border-color: var(--line); }
+.icon-btn i { font-style: normal; font-family: var(--display); font-weight: 700; width: 19px; height: 19px; border-radius: 50%; border: 1.8px solid currentColor; display: grid; place-items: center; font-size: 12px; box-sizing: border-box; }
+.icon-btn svg { width: 19px; height: 19px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linejoin: round; }
+.icon-btn[aria-expanded="true"] { border-color: var(--line); background: var(--paper); }
+.top-actions .set-menu { left: auto; right: -6px; min-width: 190px; }
+.set-opt { grid-template-columns: 1fr auto; }
+.set-opt[hidden] { display: none; }
+.set-state { font: 500 12px var(--mono); color: var(--good); text-transform: uppercase; letter-spacing: .06em; }
+.set-opt.off .set-state { color: var(--muted); }
 #solveBtn[aria-pressed="true"] { border-color: var(--good); color: var(--good); }
 @media (max-width: 480px) { .controls { gap: 6px; } .controls button { padding: 9px 12px; font-size: 13.5px; } }
 @media (max-width: 350px) { .controls { gap: 5px; } .controls button { padding: 8px 9px; font-size: 12.5px; } }
@@ -123,9 +137,8 @@ select { padding: 7px 12px; }
 .next-halo { animation: pulse 1.6s ease-in-out infinite; }
 @keyframes draw { from { opacity: 0; } to { opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { .next-halo, .seg.new, .win { animation: none; } .circle-piece { transition: none; } }
-@media (max-width: 380px) { header { gap: 6px; } h1 { font-size: 27px !important; } .stats { gap: 8px !important; } .stat span { letter-spacing: .04em; } .home-btn { width: 28px; height: 28px; } }
+@media (max-width: 380px) { header { gap: 6px; } h1 { font-size: 27px !important; } .icon-btn { width: 28px; height: 28px; } .stats { gap: 8px !important; } .stat span { letter-spacing: .04em; } .home-btn { width: 28px; height: 28px; } }
 @media (max-width: 420px) { h1 { font-size: 31px; } .stats { gap: 12px; } .stat b { font-size: 19px; } }
-.help-row { display: flex; justify-content: center; border-top: 1px solid var(--line); padding-top: 14px; }
 .help-btn { display: inline-flex; align-items: center; gap: 8px; }
 .help-btn i { font-style: normal; font-family: var(--display); font-weight: 700; width: 20px; height: 20px; border-radius: 50%; background: var(--ink); color: var(--paper); display: grid; place-items: center; font-size: 13px; }
 
@@ -175,7 +188,6 @@ select { padding: 7px 12px; }
 .hap-tap.hap-board { position: static; display: contents; }
 .hap-switch { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; border: 0; opacity: 0; overflow: hidden; clip-path: inset(50%); pointer-events: none; }
 .hap-ios #board > * { pointer-events: none; }
-.help-row { gap: 10px; align-items: center; }
 
 /* free version + unlock */
 .unlock-link { border-color: transparent; background: transparent; color: var(--muted); font-size: 14px; padding: 8px 12px; text-decoration: underline; text-underline-offset: 3px; }
@@ -269,6 +281,14 @@ h1.wordmark { margin-right: .7em; }
       <div class="title-row">
         <button id="homeBtn" type="button" class="home-btn" aria-label="Back to title screen"><svg viewBox="0 0 20 20"><path d="M12.5 4l-6 6 6 6"/></svg></button>
         <h1 class="wordmark"><span class="wm-word" data-game-name>Strikethru</span><svg class="wm-strike" viewBox="0 0 583 95" aria-hidden="true"><line class="wm-gap" x1="12" y1="56" x2="571" y2="56" pathLength="1"/><line class="wm-line" x1="12" y1="56" x2="571" y2="56" pathLength="1"/><g class="wm-a" transform="translate(12 56)"><circle r="11" class="wm-ring"/><circle r="4.5"/></g><g class="wm-b" transform="translate(571 56)"><g class="wm-pop"><circle r="11" class="wm-ring"/><circle r="4.5"/></g></g></svg></h1>
+        <div class="top-actions">
+          <button id="helpBtn" type="button" class="icon-btn" aria-label="How to play"><i>?</i></button>
+          <button id="setBtn" type="button" class="icon-btn" aria-label="Settings" aria-haspopup="menu" aria-expanded="false"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="2.6"/><path d="M10 1.8l1.3 2.3 2.6-.6.6 2.6 2.3 1.3-1.2 2.6 1.2 2.6-2.3 1.3-.6 2.6-2.6-.6L10 18.2l-1.3-2.3-2.6.6-.6-2.6-2.3-1.3L4.4 10 3.2 7.4l2.3-1.3.6-2.6 2.6.6z"/></svg></button>
+          <div class="diff-menu set-menu" id="setMenu" role="menu" aria-label="Settings" hidden>
+            <button id="soundBtn" type="button" class="diff-opt set-opt" role="menuitemcheckbox"><span class="name">Sound</span><span class="set-state"></span></button>
+            <button id="hapBtn" type="button" class="diff-opt set-opt" role="menuitemcheckbox" hidden><span class="name">Vibration</span><span class="set-state"></span></button>
+          </div>
+        </div>
       </div>
     <div class="stats">
       <div class="stat stat-diff">
@@ -286,14 +306,7 @@ h1.wordmark { margin-right: .7em; }
       </div>
       <div class="stat puzzle-id" id="puzzleId">
         <div class="pid-free" id="pidFree"><b><span class="pips" id="pips"></span></b><span>Free</span></div>
-        <button id="pidBtn" type="button" class="diff-btn pid-btn" aria-haspopup="menu" aria-expanded="false" hidden>
-          <b id="pidVal">#</b>
-          <span>Puzzle<svg viewBox="0 0 10 6" aria-hidden="true"><path d="M1 1l4 4 4-4"/></svg></span>
-        </button>
-        <div class="diff-menu pid-menu" id="pidMenu" role="menu" aria-label="Puzzle number" hidden>
-          <button id="shareOpt" type="button" class="diff-opt" role="menuitem"><span class="name">Share this puzzle</span></button>
-          <button id="enterOpt" type="button" class="diff-opt" role="menuitem"><span class="name">Enter a number</span></button>
-        </div>
+        <div class="pid-full" id="pidFull" hidden><b id="pidVal">#</b><span>Puzzle</span></div>
       </div>
       <div class="stat"><b id="segCount">0</b><span>Lines</span></div>
       <div class="stat"><b id="parCount">–</b><span>Par</span></div>
@@ -303,22 +316,20 @@ h1.wordmark { margin-right: .7em; }
 
   <div class="board-wrap" id="boardWrap">
     <svg id="board" aria-label="Puzzle board"></svg>
+    <div class="msg" id="msg" role="status" aria-live="polite"></div>
   </div>
-
-  <div class="msg" id="msg" role="status">Tap dots to draw from green to red.</div>
 
   <div class="controls">
     <button id="undoBtn" type="button">Undo</button>
     <button id="resetBtn" type="button">Reset</button>
     <button id="solveBtn" type="button" aria-pressed="false">Solution</button>
-    <button id="newBtn" type="button" class="primary">New puzzle</button>
+    <button id="shareBtn" type="button" class="primary share-btn">Share Puzzle<svg class="share-ico" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2.8v10M6.4 6.2L10 2.6l3.6 3.6M6.5 9H5a1.5 1.5 0 0 0-1.5 1.5v6A1.5 1.5 0 0 0 5 18h10a1.5 1.5 0 0 0 1.5-1.5v-6A1.5 1.5 0 0 0 15 9h-1.5"/></svg></button>
+  </div>
+  <div class="controls controls-2">
+    <button id="newBtn" type="button">New Random Puzzle</button>
+    <button id="enterBtn" type="button">Enter Puzzle #</button>
   </div>
 
-  <div class="help-row">
-    <button id="helpBtn" type="button" class="help-btn"><i>?</i>How to play</button>
-    <button id="hapBtn" type="button" class="sound-btn hap-btn" aria-label="Vibration" hidden><svg viewBox="0 0 20 20"><rect class="hap-body" x="6.5" y="3" width="7" height="14" rx="1.8"/><path class="wave" d="M3.6 7.5v5M1.6 8.8v2.4M16.4 7.5v5M18.4 8.8v2.4"/><path class="mute" d="M3.5 3.5l13 13"/></svg></button>
-    <button id="soundBtn" type="button" class="sound-btn" aria-label="Sound"><svg viewBox="0 0 20 20"><path class="spk" d="M3.5 7.5h3l4-3.5v12l-4-3.5h-3z"/><path class="wave" d="M13.5 7.2a4 4 0 0 1 0 5.6M15.8 5a7 7 0 0 1 0 10"/><path class="mute" d="M13.5 7.5l5 5M18.5 7.5l-5 5"/></svg></button>
-  </div>
 
 </div>
 
@@ -893,7 +904,16 @@ if (typeof document !== "undefined") (function () {
     return set;
   }
 
-  function setMsg(text, kind) { const m = $("msg"); m.textContent = text; m.className = "msg" + (kind ? " " + kind : ""); }
+  // only notes with a kind ("bad", "good" or "note") show, as a toast over the board for a moment
+  let msgTimer = 0;
+  function setMsg(text, kind) {
+    const m = $("msg");
+    clearTimeout(msgTimer);
+    if (!kind || !text) { m.classList.remove("show"); return; }
+    m.textContent = text;
+    m.className = "msg show" + (kind === "note" ? "" : " " + kind);
+    msgTimer = setTimeout(() => m.classList.remove("show"), kind === "bad" ? 2600 : 2200);
+  }
 
   function render() {
     const L = S.level, n = L.n, pad = 0.6;
@@ -1032,7 +1052,6 @@ if (typeof document !== "undefined") (function () {
     if (same(q, L.end)) {
       S.done = true;
       if (left === 0) {
-        setMsg(`Every circle sliced in ${S.path.length - 1} lines.`, "good");
         const k = pkey(L.diff, L.seed), lines = S.path.length - 1;
         if (!progress[k] || lines < progress[k]) { progress[k] = lines; store("strikethru.progress", JSON.stringify(progress)); }
       }
@@ -1066,7 +1085,7 @@ if (typeof document !== "undefined") (function () {
   function renderLabel() {
     const L = S.level, free = !unlocked && S.demoIdx != null;
     $("pidFree").hidden = free ? false : true;
-    $("pidBtn").hidden = free;
+    $("pidFull").hidden = free;
     if (!free) { $("pidVal").textContent = `#${puzzleCode(L.diff, L.seed)}`; return; }
     // free puzzles: a pip per puzzle, stacked over a FREE label like the stats
     const pips = $("pips");
@@ -1088,7 +1107,7 @@ if (typeof document !== "undefined") (function () {
     reset();
   }
   function updateLockUI() {
-    $("newBtn").textContent = unlocked ? "New puzzle" : "Next puzzle";
+    $("newBtn").textContent = unlocked ? "New Random Puzzle" : "Next Free Puzzle";
     $("titleUnlockBtn").hidden = unlocked;
     $("relockBtn").hidden = !unlocked || STORE.native;   // testing shortcut, web only
   }
@@ -1194,6 +1213,7 @@ if (typeof document !== "undefined") (function () {
   function syncSound() {
     ["soundBtn", "soundBtnTitle"].forEach(id => {
       const b = $(id); b.classList.toggle("off", !SFX.on);
+      const st = b.querySelector(".set-state"); if (st) st.textContent = SFX.on ? "On" : "Off";
       b.setAttribute("aria-label", SFX.on ? "Sound on. Tap to mute" : "Sound off. Tap to turn on");
       b.setAttribute("aria-pressed", String(!!SFX.on));
     });
@@ -1202,6 +1222,7 @@ if (typeof document !== "undefined") (function () {
   function syncHap() {
     ["hapBtn", "hapBtnTitle"].forEach(id => {
       const b = $(id); b.hidden = !HAPTIC.supported; b.classList.toggle("off", !HAPTIC.on);
+      const st = b.querySelector(".set-state"); if (st) st.textContent = HAPTIC.on ? "On" : "Off";
       b.setAttribute("aria-label", HAPTIC.on ? "Vibration on. Tap to turn off" : "Vibration off. Tap to turn on");
       b.setAttribute("aria-pressed", String(HAPTIC.on));
     });
@@ -1266,12 +1287,18 @@ if (typeof document !== "undefined") (function () {
 
   // ----- sharing puzzles by number (full game only) -----
   function playCode(c) {
+    if (!unlocked && FREE_SEEDS.includes(c.seed)) {   // a free puzzle: anyone can play it
+      $("diffSel").value = c.diff; store("strikethru.diff", String(c.diff)); syncDiff();
+      loadDemo(FREE_SEEDS.indexOf(c.seed));
+      if ($("app").hidden) showGame(false);
+      return;
+    }
     if (!unlocked) { showLock(false, `Puzzle #${puzzleCode(c.diff, c.seed)} is part of the full game. Unlock it to play shared puzzles.`); pendingCode = c; return; }
     $("diffSel").value = c.diff; store("strikethru.diff", String(c.diff)); syncDiff();
     S.demoIdx = null;
     newPuzzle(c.seed);
     if ($("app").hidden) showGame(false);
-    setMsg(`Puzzle #${puzzleCode(c.diff, c.seed)} · ${DIFFS[c.diff].name}, par ${S.level.par}.`);
+    setMsg(`Puzzle #${puzzleCode(c.diff, c.seed)} · ${DIFFS[c.diff].name}, par ${S.level.par}`, "note");
   }
   async function sharePuzzle() {
     const L = S.level, code = puzzleCode(L.diff, L.seed), url = `${SITE_URL}?p=${code}`;
@@ -1283,25 +1310,20 @@ if (typeof document !== "undefined") (function () {
       else { await navigator.clipboard.writeText(`${text} ${url}`); setMsg("Link copied. Paste it to a friend.", "good"); }
     } catch (e) { /* the player closed the share sheet */ }
   }
-  function openPid() { $("pidMenu").hidden = false; $("pidBtn").setAttribute("aria-expanded", "true"); $("shareOpt").focus({ preventScroll: true }); }
-  function closePid(focusBtn) {
-    if ($("pidMenu").hidden) return;
-    $("pidMenu").hidden = true; $("pidBtn").setAttribute("aria-expanded", "false");
-    if (focusBtn) $("pidBtn").focus({ preventScroll: true });
-  }
-  $("pidBtn").onclick = () => { SFX.ui?.(); HAPTIC.ui(); $("pidMenu").hidden ? openPid() : closePid(); };
-  document.addEventListener("pointerdown", e => { if (!e.target.closest(".puzzle-id")) closePid(); });
-  $("pidMenu").addEventListener("keydown", e => {
-    const opts = [...$("pidMenu").children], k = opts.indexOf(document.activeElement);
-    if (e.key === "ArrowDown") { e.preventDefault(); opts[Math.min(opts.length - 1, k + 1)].focus(); }
-    else if (e.key === "ArrowUp") { e.preventDefault(); opts[Math.max(0, k - 1)].focus(); }
-    else if (e.key === "Escape") closePid(true);
-    else if (e.key === "Tab") closePid();
-  });
-  $("shareOpt").onclick = () => { closePid(); SFX.ui?.(); HAPTIC.ui(); sharePuzzle(); };
+  $("shareBtn").onclick = () => { SFX.ui?.(); HAPTIC.ui(); sharePuzzle(); };
   function showEnter() { $("enterInput").value = ""; $("enterNote").textContent = ""; $("enter").hidden = false; $("enterInput").focus(); }
   function hideEnter() { $("enter").hidden = true; }
-  $("enterOpt").onclick = () => { closePid(); SFX.ui?.(); HAPTIC.ui(); showEnter(); };
+  $("enterBtn").onclick = () => { SFX.ui?.(); HAPTIC.ui(); showEnter(); };
+  // settings: the gear opens a small menu with the sound and vibration switches
+  function openSet() { $("setMenu").hidden = false; $("setBtn").setAttribute("aria-expanded", "true"); $("soundBtn").focus({ preventScroll: true }); }
+  function closeSet(focusBtn) {
+    if ($("setMenu").hidden) return;
+    $("setMenu").hidden = true; $("setBtn").setAttribute("aria-expanded", "false");
+    if (focusBtn) $("setBtn").focus({ preventScroll: true });
+  }
+  $("setBtn").onclick = () => { SFX.ui?.(); HAPTIC.ui(); $("setMenu").hidden ? openSet() : closeSet(); };
+  document.addEventListener("pointerdown", e => { if (!e.target.closest(".top-actions")) closeSet(); });
+  $("setMenu").addEventListener("keydown", e => { if (e.key === "Escape") closeSet(true); else if (e.key === "Tab") closeSet(); });
   $("enterClose").onclick = hideEnter;
   $("enter").addEventListener("click", e => { if (e.target === $("enter")) hideEnter(); });
   document.addEventListener("keydown", e => { if (e.key === "Escape" && !$("enter").hidden) hideEnter(); });
