@@ -6,8 +6,8 @@ Read this first in any new session. It holds what the code alone doesn't tell yo
 
 Strikethru (called Lattice until 2026-12-09, and briefly Strikethrough) is a minimalist puzzle game by Michael (GitHub `Antipastamasta`), published under his single-member company **Lone Light Games LLC** (renamed from Lone Light Gaming L.L.C. on 2026-12-09; NJ entity ID unchanged, bundle ID keeps `lonelightgaming`). On a 6×6 lattice of dots, the player draws straight lines from the green dot to the red dot. Every coloured circle must be sliced, lines may not cross, and the goal is the fewest lines (par).
 
-- Live web version (GitHub Pages, `main` branch root): https://antipastamasta.github.io/LatticeGame/ (the path is case-sensitive)
-- Playable Claude artifact: https://claude.ai/artifact/2cFxVN2XhduRwnKXFtu1jw. Its source is `src/game.html` exactly (in the Claude project it also lives at `/mnt/project-files/lattice-demo/index.html`).
+- Live web version (GitHub Pages, `main` branch root): https://antipastamasta.github.io/Strikethru/ (the path is case-sensitive). Repo: https://github.com/Antipastamasta/Strikethru (renamed from LatticeGame on 2026-12-09; GitHub redirects the old repo URL, but the old Pages address `/LatticeGame/` no longer works)
+- Playable Claude artifact: https://claude.ai/artifact/2cFxVN2XhduRwnKXFtu1jw. Its source is `src/game.html` exactly (in the Claude project it also lives at `/mnt/project-files/lattice-demo/index.html`; the folder kept its old name).
 - Publishing guide (Claude Doc, Apple first): https://claude.ai/code/artifact/0e0339c6-9327-4e78-8ba8-5e1acbf959d9
 
 Michael works on a Windows PC with no Mac and tests on his iPhone. He is new to app publishing, so explain steps plainly and click by click.
@@ -18,7 +18,7 @@ Michael works on a Windows PC with no Mac and tests on his iPhone. He is new to 
 - Edit only `src/game.html` for the game, then run `python3 build.py`. Never hand-edit `index.html` or `www/`.
 - Game rules, generator and solver live in the first `<script>` of `src/game.html` and must stay DOM-free.
 - Don't change the sounds or the haptics feel without being asked. Michael approved them after many rounds: soft hollow wooden "tok" clicks (tenor, no noise), pentatonic chimes, no swish/hiss/snare textures anywhere. Sounds are synthesized in the `SFX` script; haptics are in `HAPTIC`.
-- The name is **Strikethru**, capital S only (Michael, 2026-12-09; he compared it against Strikethrough and all-caps mockups), shown as a wordmark: Bricolage Grotesque bold, struck by one straight, level game line from a green start ring to a red finish ring that sit well clear of the word (Michael's tweak: straight line, only a hairline gap, dots farther out). A thin background-coloured halo under the line keeps it readable over the letters. It lives in `.wordmark` / `.wm-*` in `src/game.html`; the SVG is laid out in hundredths of an em for a word about 4.43em wide, so re-tune it if the name, font or letter-spacing changes. Internal IDs (bundle ID, product ID, `lattice.*` localStorage keys, repo name) still say lattice on purpose: renaming the storage keys would wipe players' progress and unlock.
+- The name is **Strikethru**, capital S only (Michael, 2026-12-09; he compared it against Strikethrough and all-caps mockups), shown as a wordmark: Bricolage Grotesque bold, struck by one straight, level game line from a green start ring to a red finish ring that sit well clear of the word (Michael's tweak: straight line, only a hairline gap, dots farther out). A thin background-coloured halo under the line keeps it readable over the letters. It lives in `.wordmark` / `.wm-*` in `src/game.html`; the SVG is laid out in hundredths of an em for a word about 4.43em wide, so re-tune it if the name, font or letter-spacing changes. Michael adopted the name everywhere on 2026-12-09: bundle ID, product ID, repo and `strikethru.*` localStorage keys. A one-time migration at the top of the SFX script copies old `lattice.*` keys across so earlier players keep their unlock and progress; keep it. "Lattice" still appears on purpose as the word for the dot grid (comments, `toLattice`).
 - Fixed decisions: grid locked at 6×6 (keep the resize logic in code); par ranges Easy 2-4, Medium 3-5, Hard 4-6, Expert 5-7; the difficulty picker sits inline with the Lines, Par and Left stats; title screen has Play and How to play with no tagline; How to play is an animated slideshow.
 
 ## Files
@@ -31,7 +31,7 @@ Michael works on a Windows PC with no Mac and tests on his iPhone. He is new to 
 | `www/` | Built app bundle. Not committed; Codemagic builds it. |
 | `fonts/` | Bricolage Grotesque and IBM Plex Mono (latin woff2) with their SIL OFL licenses. |
 | `privacy.html`, `support.html`, `pages.css` | Store-required pages on GitHub Pages. |
-| `capacitor.config.json`, `package.json` | Capacitor 8 app setup (app ID `com.lonelightgaming.lattice`, display name Strikethru). |
+| `capacitor.config.json`, `package.json` | Capacitor 8 app setup (app ID `com.lonelightgames.strikethru`, display name Strikethru). |
 | `ios/` | Native iOS project (Swift Package Manager, no CocoaPods). iPhone only, portrait only. |
 | `assets/` | Icon source (`icon.svg`, rendered to `icon-only.png` 1024px) and plain splash images for `npx capacitor-assets generate --ios`. |
 | `codemagic.yaml` | Cloud build: signs the iOS app and uploads it to TestFlight. |
@@ -42,7 +42,7 @@ Free: 5 fixed puzzles per difficulty (`FREE_SEEDS`, 20 total). A one-time **non-
 
 - Web: the unlock is pretend (`PRICE_LABEL` "$2.99"); a "Back to free version (testing)" link relocks it.
 - App: the `STORE` module in `src/game.html` calls the RevenueCat Capacitor plugin through `window.Capacitor.Plugins.Purchases`. It shows the store's local price, buys, restores, and on launch re-checks ownership with the store. The testing relock link is hidden in the app.
-- IDs that must never change once uploaded: bundle ID `com.lonelightgaming.lattice`, product ID `lattice_full_unlock`, RevenueCat entitlement `full`.
+- IDs that must never change once uploaded: bundle ID `com.lonelightgames.strikethru`, product ID `strikethru_full_unlock`, RevenueCat entitlement `full`.
 - `RC_KEY_IOS` / `RC_KEY_ANDROID` in `src/game.html` are RevenueCat's **public** SDK keys (safe in the repo). They are empty until Michael sets up RevenueCat; until then the app says "The store isn't set up yet."
 
 ## Tooling decisions
@@ -62,16 +62,15 @@ Waiting on Michael:
 - Sign up for Codemagic (with GitHub) and RevenueCat.
 - A support email address for `support.html` (currently the placeholder `SUPPORT_EMAIL`).
 - Check the name "Strikethru" on the App Store and in USPTO search (a likely fallback is "Strikethru: Line Puzzle").
-- Decide whether to keep the bundle ID `com.lonelightgaming.lattice` (invisible to players) or change it before the App ID is registered, and whether to rename the GitHub repo (that would change the live URL).
 
 ## App Store setup (Michael's clicks, in order)
 
-1. developer.apple.com > Certificates, IDs & Profiles > Identifiers > + > App ID `com.lonelightgaming.lattice` (In-App Purchase is on by default).
+1. developer.apple.com > Certificates, IDs & Profiles > Identifiers > + > App ID `com.lonelightgames.strikethru` (In-App Purchase is on by default).
 2. App Store Connect > Users and Access > Integrations > App Store Connect API > + key with App Manager role. Download the .p8 once and note the Key ID and Issuer ID.
 3. Codemagic > Team settings > Integrations > Developer Portal: add that key, named exactly `Strikethru App Store Connect`.
 4. Codemagic > Team settings > codemagic.yaml settings > Code signing identities > iOS certificates > Generate certificate (Apple Distribution, that key). Download it, then upload it on the Upload tab with its password.
 5. developer.apple.com > Profiles > + > App Store Connect distribution, for the App ID and the Codemagic certificate. Then Codemagic > iOS provisioning profiles > Fetch profiles and download it.
-6. App Store Connect > Apps > + New App with that bundle ID. Monetization > In-App Purchases > Non-Consumable `lattice_full_unlock` at $2.99, display name "Endless puzzles".
+6. App Store Connect > Apps > + New App with that bundle ID. Monetization > In-App Purchases > Non-Consumable `strikethru_full_unlock` at $2.99, display name "Endless puzzles".
 7. App Store Connect > Integrations > In-App Purchase key: create one for RevenueCat. In RevenueCat add the Apple app (bundle ID + that key), entitlement `full` with the product attached, default offering. Copy the Apple public SDK key (`appl_…`) into `RC_KEY_IOS`.
 8. Codemagic > Start new build > "iOS to TestFlight". Install TestFlight on the iPhone and test buying, deleting, reinstalling and restoring (sandbox purchases are free).
 9. Listing: screenshots (6.9-inch iPhone), description, keywords, category Games > Puzzle, privacy URL `…/privacy.html`, support URL `…/support.html`, App Privacy answers (purchase history via RevenueCat, not used for tracking), age rating, then Add for Review.

@@ -337,7 +337,7 @@ const PRICE_LABEL = "$2.99";                         // web price label; the app
 // In-app purchase, via RevenueCat. The public SDK keys are safe to ship in the app; empty until RevenueCat is set up.
 const RC_KEY_IOS = "";                               // RevenueCat Apple app key, starts with "appl_"
 const RC_KEY_ANDROID = "";                           // RevenueCat Google app key, starts with "goog_"
-const UNLOCK_ENTITLEMENT = "full";                   // RevenueCat entitlement granted by the lattice_full_unlock product
+const UNLOCK_ENTITLEMENT = "full";                   // RevenueCat entitlement granted by the strikethru_full_unlock product
 const GRID_SIZE = 6;           // fixed for now; generate() and the board still handle any size        // beyond EXACT_MAX it only tries routes where each line slices something new
 
 function mulberry32(a) {
@@ -516,12 +516,23 @@ if (typeof module !== "undefined") { module.exports = { generate, solve, checkMo
 </script>
 
 <script>
+// Saved settings and progress used "lattice.*" keys before the game was renamed Strikethru.
+// Copy them across once so nobody loses their unlock, progress or sound settings.
+(function migrateStorage() {
+  try {
+    ["sound", "haptics", "progress", "unlocked", "diff", "seenHelp"].forEach(k => {
+      const old = localStorage.getItem("lattice." + k);
+      if (old !== null && localStorage.getItem("strikethru." + k) === null) localStorage.setItem("strikethru." + k, old);
+    });
+  } catch (e) {}
+})();
+
 // ===== SOUND: soft synthesized effects (Web Audio, no files) =====
 const SFX = (function () {
   if (typeof window === "undefined") return {};
   const AC = window.AudioContext || window.webkitAudioContext;
   let on = true;
-  try { on = localStorage.getItem("lattice.sound") !== "0"; } catch (e) {}
+  try { on = localStorage.getItem("strikethru.sound") !== "0"; } catch (e) {}
   let ctx = null, master = null, dry = null, wet = null, noise = null;
   // D major pentatonic, rising as you slice more circles
   const NOTES = [587.33, 659.25, 739.99, 880, 987.77, 1174.66, 1318.51, 1479.98, 1760, 1975.53];
@@ -584,7 +595,7 @@ const SFX = (function () {
     get on() { return on; },
     toggle() {
       on = !on;
-      try { localStorage.setItem("lattice.sound", on ? "1" : "0"); } catch (e) {}
+      try { localStorage.setItem("strikethru.sound", on ? "1" : "0"); } catch (e) {}
       if (on) this.ui();
       return on;
     },
@@ -643,7 +654,7 @@ const SFX = (function () {
 // fall back to label.click(), which only ticks on older iOS.
 const HAPTIC = (function () {
   let on = true;
-  try { on = localStorage.getItem("lattice.haptics") !== "0"; } catch (e) {}
+  try { on = localStorage.getItem("strikethru.haptics") !== "0"; } catch (e) {}
   const native = () => window.Capacitor?.Plugins?.Haptics;
   const canVibrate = typeof navigator !== "undefined" && typeof navigator.vibrate === "function";
   const isIOS = typeof navigator !== "undefined" &&
@@ -728,7 +739,7 @@ const HAPTIC = (function () {
     get on() { return on; },
     toggle() {
       on = !on;
-      try { localStorage.setItem("lattice.haptics", on ? "1" : "0"); } catch (e) {}
+      try { localStorage.setItem("strikethru.haptics", on ? "1" : "0"); } catch (e) {}
       if (on) at(0, "medium", 14);
       return on;
     },
@@ -954,7 +965,7 @@ if (typeof document !== "undefined") (function () {
       if (left === 0) {
         setMsg(`Every circle sliced in ${S.path.length - 1} lines.`, "good");
         const k = pkey(L.diff, L.seed), lines = S.path.length - 1;
-        if (!progress[k] || lines < progress[k]) { progress[k] = lines; store("lattice.progress", JSON.stringify(progress)); }
+        if (!progress[k] || lines < progress[k]) { progress[k] = lines; store("strikethru.progress", JSON.stringify(progress)); }
       }
       else setMsg(`${left} circle${left === 1 ? "" : "s"} missed. Undo and try again.`, "bad");
     } else {
@@ -975,9 +986,9 @@ if (typeof document !== "undefined") (function () {
     render();
   }
   // ---- free version: 5 fixed puzzles per difficulty, then the unlock ----
-  let unlocked = load("lattice.unlocked") === "1";
+  let unlocked = load("strikethru.unlocked") === "1";
   let progress = {};
-  try { progress = JSON.parse(load("lattice.progress") || "{}") || {}; } catch (e) {}
+  try { progress = JSON.parse(load("strikethru.progress") || "{}") || {}; } catch (e) {}
   const pkey = (d, seed) => `${d}:${seed}`;
   function firstUnsolved(d) {
     const i = FREE_SEEDS.findIndex(sd => !progress[pkey(d, sd)]);
@@ -1028,7 +1039,7 @@ if (typeof document !== "undefined") (function () {
   function hideLock() { $("lock").hidden = true; }
   function setUnlocked(v, note) {
     unlocked = v;
-    store("lattice.unlocked", v ? "1" : "0");
+    store("strikethru.unlocked", v ? "1" : "0");
     updateLockUI();
     hideLock();
     S.demoIdx = null;
@@ -1052,7 +1063,7 @@ if (typeof document !== "undefined") (function () {
     STORE.owned().then(own => {
       if (own === unlocked) return;
       unlocked = own;
-      store("lattice.unlocked", own ? "1" : "0");
+      store("strikethru.unlocked", own ? "1" : "0");
       updateLockUI();
       if (!own && S.demoIdx == null) newPuzzle(); else renderLabel();
     }, () => {});
@@ -1123,7 +1134,7 @@ if (typeof document !== "undefined") (function () {
   ["hapBtn", "hapBtnTitle"].forEach(id => { $(id).onclick = () => { HAPTIC.toggle(); SFX.ui?.(); syncHap(); }; });
   syncHap();
   syncSound();
-  $("diffSel").onchange = () => { store("lattice.diff", $("diffSel").value); S.demoIdx = null; newPuzzle(); syncDiff(); };
+  $("diffSel").onchange = () => { store("strikethru.diff", $("diffSel").value); S.demoIdx = null; newPuzzle(); syncDiff(); };
 
   // difficulty picker: a custom menu over the hidden <select>, which stays the source of truth
   const TICK = '<svg class="tick" viewBox="0 0 14 14"><path d="M2.5 7.5l3 3 6-7"/></svg>';
@@ -1179,7 +1190,7 @@ if (typeof document !== "undefined") (function () {
   });
 
   function start(data) {
-    const df = load("lattice.diff");
+    const df = load("strikethru.diff");
     if (df && $("diffSel").querySelector(`[value="${df}"]`)) $("diffSel").value = df;
     if (data && data.seed) {
       $("diffSel").value = data.diff;
@@ -1516,7 +1527,7 @@ if (typeof document !== "undefined") (function () {
   function close() {
     $("tut").hidden = true;
     cancelAnimationFrame(raf);
-    try { localStorage.setItem("lattice.seenHelp", "1"); } catch (e) {}
+    try { localStorage.setItem("strikethru.seenHelp", "1"); } catch (e) {}
     if (opener && opener.focus) opener.focus();
   }
 

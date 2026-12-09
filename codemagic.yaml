@@ -5,7 +5,7 @@
 #     named exactly "Strikethru App Store Connect".
 #   - Team settings > codemagic.yaml settings > Code signing identities:
 #     an Apple Distribution certificate and an App Store provisioning profile
-#     for com.lonelightgaming.lattice.
+#     for com.lonelightgames.strikethru.
 #
 # Start a build: Codemagic > Strikethru > Start new build > "iOS to TestFlight".
 
@@ -19,7 +19,7 @@ workflows:
     environment:
       ios_signing:
         distribution_type: app_store
-        bundle_identifier: com.lonelightgaming.lattice
+        bundle_identifier: com.lonelightgames.strikethru
       node: 22
       xcode: latest
     scripts:
