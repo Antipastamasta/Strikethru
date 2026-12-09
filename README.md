@@ -4,7 +4,7 @@
 
 A minimalist puzzle game. Draw straight lines between dots on a 6×6 lattice, starting at the green dot and ending at the red one. Slice every coloured circle without your lines crossing, in as few lines as possible.
 
-Play it: https://antipastamasta.github.io/Strikethru/ (on iPhone, open in Safari, then Share → Add to Home Screen).
+Play it: https://antipastamasta.github.io/LatticeGame/ (on iPhone, open in Safari, then Share → Add to Home Screen).
 
 **Working on this project (people or Claude): start with [CLAUDE.md](CLAUDE.md).** It holds the decisions, preferences, purchase setup and launch status.
 
