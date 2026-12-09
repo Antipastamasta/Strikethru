@@ -200,10 +200,10 @@ select { padding: 7px 12px; }
 .title-actions { display: grid; gap: 10px; width: 100%; max-width: 240px; margin-top: 6px; }
 .title-actions button { padding: 14px 20px; font-size: 16px; justify-content: center; }
 .set-wrap { position: relative; display: grid; }
-.set-corner { position: absolute; top: calc(16px + env(safe-area-inset-top, 0px)); right: 16px; z-index: 5; }
-.set-corner .set-big { width: 40px; height: 40px; }
-.set-corner .set-big svg { width: 22px; height: 22px; }
-.set-wrap .set-menu { left: auto; right: 0; min-width: 190px; }
+.set-big { width: 100%; }
+.set-big svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linejoin: round; }
+.set-big[aria-expanded="true"] { border-color: var(--ink); }
+.set-wrap .set-menu { left: 0; right: 0; min-width: 0; z-index: 30; }
 .set-wrap .set-opt .name { font: 500 17px var(--mono); }
 .title-actions .primary { font-family: var(--display); font-weight: 700; font-size: 18px; letter-spacing: .01em; }
 .title-screen.leaving { animation: leave .3s ease-in forwards; }
@@ -242,19 +242,19 @@ h1.wordmark { margin-right: .7em; }
 </style>
 
 <section class="title-screen" id="titleScreen">
-  <div class="set-wrap set-corner">
-    <button id="setBtnTitle" type="button" class="icon-btn set-big" aria-label="Settings" aria-haspopup="menu" aria-expanded="false"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="2.6"/><path d="M10 1.8l1.3 2.3 2.6-.6.6 2.6 2.3 1.3-1.2 2.6 1.2 2.6-2.3 1.3-.6 2.6-2.6-.6L10 18.2l-1.3-2.3-2.6.6-.6-2.6-2.3-1.3L4.4 10 3.2 7.4l2.3-1.3.6-2.6 2.6.6z"/></svg></button>
-    <div class="diff-menu set-menu" id="setMenuTitle" role="menu" aria-label="Settings" hidden>
-      <button id="soundBtnTitle" type="button" class="diff-opt set-opt" role="menuitemcheckbox"><span class="name">Sound</span><span class="set-state"></span></button>
-      <button id="hapBtnTitle" type="button" class="diff-opt set-opt" role="menuitemcheckbox" hidden><span class="name">Vibration</span><span class="set-state"></span></button>
-    </div>
-  </div>
   <div class="title-inner">
     <div class="emblem" aria-hidden="true"><svg id="emblem"></svg></div>
     <h2 class="game-title wordmark"><span class="wm-word" data-game-name>Strikethru</span><svg class="wm-strike" viewBox="0 0 583 95" aria-hidden="true"><line class="wm-gap" x1="12" y1="56" x2="571" y2="56" pathLength="1"/><line class="wm-line" x1="12" y1="56" x2="571" y2="56" pathLength="1"/><g class="wm-a" transform="translate(12 56)"><circle r="11" class="wm-ring"/><circle r="4.5"/></g><g class="wm-b" transform="translate(571 56)"><g class="wm-pop"><circle r="11" class="wm-ring"/><circle r="4.5"/></g></g></svg></h2>
     <div class="title-actions">
       <button id="playBtn" type="button" class="primary">Play</button>
       <button id="titleHelpBtn" type="button" class="help-btn"><i>?</i>How to play</button>
+      <div class="set-wrap">
+        <button id="setBtnTitle" type="button" class="help-btn set-big" aria-haspopup="menu" aria-expanded="false"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="2.6"/><path d="M10 1.8l1.3 2.3 2.6-.6.6 2.6 2.3 1.3-1.2 2.6 1.2 2.6-2.3 1.3-.6 2.6-2.6-.6L10 18.2l-1.3-2.3-2.6.6-.6-2.6-2.3-1.3L4.4 10 3.2 7.4l2.3-1.3.6-2.6 2.6.6z"/></svg>Settings</button>
+        <div class="diff-menu set-menu" id="setMenuTitle" role="menu" aria-label="Settings" hidden>
+          <button id="soundBtnTitle" type="button" class="diff-opt set-opt" role="menuitemcheckbox"><span class="name">Sound</span><span class="set-state"></span></button>
+          <button id="hapBtnTitle" type="button" class="diff-opt set-opt" role="menuitemcheckbox" hidden><span class="name">Vibration</span><span class="set-state"></span></button>
+        </div>
+      </div>
       <button id="titleUnlockBtn" type="button" class="unlock-link">Unlock the full game</button>
       <button id="relockBtn" type="button" class="unlock-link" hidden>Back to free version (testing)</button>
     </div>
