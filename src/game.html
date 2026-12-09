@@ -201,6 +201,10 @@ select { padding: 7px 12px; }
 @keyframes wmDraw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
 @keyframes wmPop { from { transform: scale(0); } to { transform: scale(1); } }
 h1.wordmark { margin-right: 0; }
+/* Intro animations wait (paused on their first frame) until the fonts are in and the first puzzle is built,
+   so the page's start-up work doesn't make them stutter on phones. */
+.title-screen:not(.go) .wm-line, .title-screen:not(.go) .wm-gap, .title-screen:not(.go) .wm-pop,
+.title-screen:not(.go) .e-path, .title-screen:not(.go) .e-circle { animation-play-state: paused; }
 @media (prefers-reduced-motion: reduce) { .game-title .wm-line, .game-title .wm-gap, .game-title .wm-pop { animation: none; } }
 .title-row { display: flex; align-items: center; gap: 8px; }
 .home-btn { width: 32px; height: 32px; padding: 0; border-radius: 50%; display: grid; place-items: center; }
@@ -1214,6 +1218,9 @@ if (typeof document !== "undefined") (function () {
 
   window.claude?.hot?.snapshot?.(() => ({ seed: S.level.seed, n: S.level.n, diff: S.level.diff, path: S.path, playing: !$("app").hidden }));
   window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? {});
+  // start the title animations once start-up work is done (fonts loaded, puzzle built), on a fresh frame
+  Promise.race([document.fonts ? document.fonts.ready : null, new Promise(r => setTimeout(r, 1200))])
+    .then(() => requestAnimationFrame(() => requestAnimationFrame(() => $("titleScreen").classList.add("go"))));
 })();
 </script>
 
