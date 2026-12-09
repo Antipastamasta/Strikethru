@@ -208,11 +208,11 @@ select { padding: 7px 12px; }
 /* Wordmark: the name struck through by one game line, green start to red finish.
    A background-coloured halo under the line cuts a clean gap through the letters.
    The SVG is drawn in hundredths of an em and assumes the word is about 6.2em wide. */
-.wordmark { position: relative; display: inline-block; letter-spacing: -0.03em; margin: 0 .3em; }
+.wordmark { position: relative; display: inline-block; letter-spacing: -0.03em; margin: 0 .7em; }
 .wm-word { display: block; }
-.wm-strike { position: absolute; left: -.3em; top: 0; width: calc(100% + .6em); height: 100%; overflow: visible; pointer-events: none; }
+.wm-strike { position: absolute; left: -.7em; top: 0; width: calc(100% + 1.4em); height: 100%; overflow: visible; pointer-events: none; }
 .wm-strike line { stroke-linecap: round; fill: none; }
-.wm-gap { stroke: var(--bg); stroke-width: 12; }
+.wm-gap { stroke: var(--bg); stroke-width: 8.5; }
 .wm-line { stroke: var(--ink); stroke-width: 5.5; }
 .wm-strike .wm-ring { fill: var(--bg); stroke-width: 4; }
 .wm-a .wm-ring { stroke: var(--good); }
@@ -236,7 +236,7 @@ h1.wordmark { margin-right: 0; }
   <button id="soundBtnTitle" type="button" class="sound-btn sound-corner" aria-label="Sound"><svg viewBox="0 0 20 20"><path class="spk" d="M3.5 7.5h3l4-3.5v12l-4-3.5h-3z"/><path class="wave" d="M13.5 7.2a4 4 0 0 1 0 5.6M15.8 5a7 7 0 0 1 0 10"/><path class="mute" d="M13.5 7.5l5 5M18.5 7.5l-5 5"/></svg></button>
   <div class="title-inner">
     <div class="emblem" aria-hidden="true"><svg id="emblem"></svg></div>
-    <h2 class="game-title wordmark"><span class="wm-word" data-game-name>Strikethrough</span><svg class="wm-strike" viewBox="0 0 680 95" aria-hidden="true"><line class="wm-gap" x1="12" y1="66" x2="668" y2="51" pathLength="1"/><line class="wm-line" x1="12" y1="66" x2="668" y2="51" pathLength="1"/><g class="wm-a" transform="translate(12 66)"><circle r="11" class="wm-ring"/><circle r="4.5"/></g><g class="wm-b" transform="translate(668 51)"><g class="wm-pop"><circle r="11" class="wm-ring"/><circle r="4.5"/></g></g></svg></h2>
+    <h2 class="game-title wordmark"><span class="wm-word" data-game-name>Strikethrough</span><svg class="wm-strike" viewBox="0 0 760 95" aria-hidden="true"><line class="wm-gap" x1="12" y1="56" x2="748" y2="56" pathLength="1"/><line class="wm-line" x1="12" y1="56" x2="748" y2="56" pathLength="1"/><g class="wm-a" transform="translate(12 56)"><circle r="11" class="wm-ring"/><circle r="4.5"/></g><g class="wm-b" transform="translate(748 56)"><g class="wm-pop"><circle r="11" class="wm-ring"/><circle r="4.5"/></g></g></svg></h2>
     <div class="title-actions">
       <button id="playBtn" type="button" class="primary">Play</button>
       <button id="titleHelpBtn" type="button" class="help-btn"><i>?</i>How to play</button>
@@ -251,7 +251,7 @@ h1.wordmark { margin-right: 0; }
     <div>
       <div class="title-row">
         <button id="homeBtn" type="button" class="home-btn" aria-label="Back to title screen"><svg viewBox="0 0 20 20"><path d="M12.5 4l-6 6 6 6"/></svg></button>
-        <h1 class="wordmark"><span class="wm-word" data-game-name>Strikethrough</span><svg class="wm-strike" viewBox="0 0 680 95" aria-hidden="true"><line class="wm-gap" x1="12" y1="66" x2="668" y2="51" pathLength="1"/><line class="wm-line" x1="12" y1="66" x2="668" y2="51" pathLength="1"/><g class="wm-a" transform="translate(12 66)"><circle r="11" class="wm-ring"/><circle r="4.5"/></g><g class="wm-b" transform="translate(668 51)"><g class="wm-pop"><circle r="11" class="wm-ring"/><circle r="4.5"/></g></g></svg></h1>
+        <h1 class="wordmark"><span class="wm-word" data-game-name>Strikethrough</span><svg class="wm-strike" viewBox="0 0 760 95" aria-hidden="true"><line class="wm-gap" x1="12" y1="56" x2="748" y2="56" pathLength="1"/><line class="wm-line" x1="12" y1="56" x2="748" y2="56" pathLength="1"/><g class="wm-a" transform="translate(12 56)"><circle r="11" class="wm-ring"/><circle r="4.5"/></g><g class="wm-b" transform="translate(748 56)"><g class="wm-pop"><circle r="11" class="wm-ring"/><circle r="4.5"/></g></g></svg></h1>
       </div>
       <div class="puzzle-id" id="puzzleId">Puzzle</div>
     </div>
