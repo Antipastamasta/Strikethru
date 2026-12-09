@@ -43,6 +43,7 @@ Free: 5 fixed puzzles per difficulty (`FREE_SEEDS`, 20 total). A one-time **non-
 - Web: the unlock is pretend (`PRICE_LABEL` "$2.99"); a "Back to free version (testing)" link relocks it.
 - App: the `STORE` module in `src/game.html` calls the RevenueCat Capacitor plugin through `window.Capacitor.Plugins.Purchases`. It shows the store's local price, buys, restores, and on launch re-checks ownership with the store. The testing relock link is hidden in the app.
 - IDs that must never change once uploaded: bundle ID `com.lonelightgames.strikethru`, product ID `strikethru_full_unlock`, RevenueCat entitlement `full`.
+- Sharing (Michael, 2026-12-09): a puzzle number is 6 digits, the difficulty digit (1 Easy to 4 Expert) then the 5-digit seed (`puzzleCode` / `parseCode`), so the number alone fixes the puzzle. Once unlocked, the PUZZLE stat opens a menu: "Share this puzzle" (Capacitor Share plugin in the app, Web Share in Safari, clipboard otherwise; link `SITE_URL?p=348213`) and "Enter a number". A shared link or number on a locked game shows the unlock screen and plays that puzzle after unlocking. In the app, shared links open the website (no universal links yet).
 - `RC_KEY_IOS` / `RC_KEY_ANDROID` in `src/game.html` are RevenueCat's **public** SDK keys (safe in the repo). They are empty until Michael sets up RevenueCat; until then the app says "The store isn't set up yet."
 
 ## Tooling decisions

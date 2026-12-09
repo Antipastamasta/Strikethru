@@ -25,8 +25,17 @@ body { font-family: var(--body); padding: 20px 16px 32px; }
 header { display: grid; gap: 14px; }
 h1 { font-family: var(--display); font-weight: 700; font-size: 36px; letter-spacing: -0.02em; margin: 0; line-height: 1; }
 /* Free-puzzle pips (or #seed once unlocked) sit in the stats row as their own column. */
-.puzzle-id { justify-items: center; text-align: center; }
-.puzzle-id b { display: flex; align-items: center; justify-content: center; min-height: 1em; }
+.puzzle-id { position: relative; justify-items: center; text-align: center; }
+.pid-free { display: grid; gap: 2px; justify-items: center; }
+.pid-free[hidden], .pid-btn[hidden] { display: none; }
+.pid-free b { display: flex; align-items: center; justify-content: center; min-height: 1em; }
+.pid-btn { text-align: center; justify-items: center; }
+.pid-btn span { justify-content: center; }
+.pid-btn[aria-expanded="true"] svg { transform: rotate(180deg); }
+.pid-menu { left: 50%; margin-left: -112px; min-width: 224px; }
+.pid-menu .diff-opt { grid-template-columns: 1fr; }
+.code-input { box-sizing: border-box; width: 100%; max-width: 260px; font: 500 28px var(--mono); letter-spacing: .14em; text-align: center; padding: 12px 14px; border: 1px solid var(--line); border-radius: 14px; background: var(--bg); color: var(--ink); }
+.code-input:focus { outline: 2px solid var(--ink); outline-offset: 1px; }
 .stats { display: flex; justify-content: space-between; align-items: flex-end; padding-top: 12px; border-top: 1px solid var(--line); }
 .stat { display: grid; gap: 2px; text-align: right; }
 .stat b { font-family: var(--mono); font-weight: 500; font-size: 22px; font-variant-numeric: tabular-nums; line-height: 1; }
@@ -252,7 +261,17 @@ h1.wordmark { margin-right: .7em; }
         </button>
         <div class="diff-menu" id="diffMenu" role="listbox" aria-label="Difficulty" hidden></div>
       </div>
-      <div class="stat puzzle-id" id="puzzleId"></div>
+      <div class="stat puzzle-id" id="puzzleId">
+        <div class="pid-free" id="pidFree"><b><span class="pips" id="pips"></span></b><span>Free</span></div>
+        <button id="pidBtn" type="button" class="diff-btn pid-btn" aria-haspopup="menu" aria-expanded="false" hidden>
+          <b id="pidVal">#</b>
+          <span>Puzzle<svg viewBox="0 0 10 6" aria-hidden="true"><path d="M1 1l4 4 4-4"/></svg></span>
+        </button>
+        <div class="diff-menu pid-menu" id="pidMenu" role="menu" aria-label="Puzzle number" hidden>
+          <button id="shareOpt" type="button" class="diff-opt" role="menuitem"><span class="name">Share this puzzle</span></button>
+          <button id="enterOpt" type="button" class="diff-opt" role="menuitem"><span class="name">Enter a number</span></button>
+        </div>
+      </div>
       <div class="stat"><b id="segCount">0</b><span>Lines</span></div>
       <div class="stat"><b id="parCount">–</b><span>Par</span></div>
       <div class="stat"><b id="leftCount">0</b><span>Left</span></div>
@@ -301,6 +320,20 @@ h1.wordmark { margin-right: .7em; }
     </div>
   </div>
 
+  <div class="tut" id="enter" hidden role="dialog" aria-modal="true" aria-labelledby="enterTitle">
+    <form class="tut-card lock-card" id="enterForm" autocomplete="off">
+      <div class="tut-top">
+        <span class="tut-step">Puzzle number</span>
+        <button class="tut-x" id="enterClose" type="button" aria-label="Close"><svg viewBox="0 0 16 16"><path d="M3 3l10 10M13 3L3 13"/></svg></button>
+      </div>
+      <h3 id="enterTitle">Play a puzzle</h3>
+      <p>Type the 6-digit number a friend shared. The first digit is the difficulty.</p>
+      <input id="enterInput" class="code-input" type="text" inputmode="numeric" maxlength="9" placeholder="348213" aria-label="Puzzle number">
+      <div class="lock-actions"><button type="submit" class="primary">Play</button></div>
+      <p class="lock-note" id="enterNote"></p>
+    </form>
+  </div>
+
   <div class="tut" id="tut" hidden role="dialog" aria-modal="true" aria-labelledby="tutCap">
     <div class="tut-card">
       <div class="tut-top">
@@ -342,6 +375,16 @@ const RC_KEY_IOS = "";                               // RevenueCat Apple app key
 const RC_KEY_ANDROID = "";                           // RevenueCat Google app key, starts with "goog_"
 const UNLOCK_ENTITLEMENT = "full";                   // RevenueCat entitlement granted by the strikethru_full_unlock product
 const GRID_SIZE = 6;           // fixed for now; generate() and the board still handle any size        // beyond EXACT_MAX it only tries routes where each line slices something new
+
+// Puzzle numbers players see and share: one 6-digit number = difficulty digit (1 Easy .. 4 Expert)
+// followed by the 5-digit seed, e.g. 348213 is Hard with seed 48213. The same number is always the same puzzle.
+function puzzleCode(diffIdx, seed) { return (diffIdx + 1) * 100000 + seed; }
+function parseCode(text) {
+  const t = String(text ?? "").replace(/[#\s-]/g, "");
+  if (!/^[1-4]\d{5}$/.test(t)) return null;
+  return { diff: +t[0] - 1, seed: +t.slice(1) };
+}
+const SITE_URL = "https://antipastamasta.github.io/Strikethru/";
 
 function mulberry32(a) {
   return function () {
@@ -998,11 +1041,14 @@ if (typeof document !== "undefined") (function () {
     return i < 0 ? 0 : i;
   }
   function renderLabel() {
-    const L = S.level, el = $("puzzleId");
-    // stacked like the stats below: value on top, small caps label underneath
-    if (unlocked || S.demoIdx == null) { el.innerHTML = `<b>#${L.seed}</b><span>Puzzle</span>`; return; }
-    el.innerHTML = `<b><span class="pips" aria-label="Free puzzle ${S.demoIdx + 1} of ${FREE_SEEDS.length}"></span></b><span>Free</span>`;
-    const pips = el.querySelector(".pips");
+    const L = S.level, free = !unlocked && S.demoIdx != null;
+    $("pidFree").hidden = free ? false : true;
+    $("pidBtn").hidden = free;
+    if (!free) { $("pidVal").textContent = `#${puzzleCode(L.diff, L.seed)}`; return; }
+    // free puzzles: a pip per puzzle, stacked over a FREE label like the stats
+    const pips = $("pips");
+    pips.innerHTML = "";
+    pips.setAttribute("aria-label", `Free puzzle ${S.demoIdx + 1} of ${FREE_SEEDS.length}`);
     FREE_SEEDS.forEach((sd, k) => {
       const b = document.createElement("button");
       b.type = "button";
@@ -1028,11 +1074,12 @@ if (typeof document !== "undefined") (function () {
     $("buyBtn").disabled = $("restoreBtn").disabled = busy;
     $("lockNote").textContent = note || LOCK_NOTE;
   }
-  function showLock(fromEnd) {
+  let pendingCode = null;   // a shared puzzle waiting for the player to unlock
+  function showLock(fromEnd, text) {
     const name = DIFFS[+$("diffSel").value].name;
-    $("lockText").textContent = fromEnd
+    $("lockText").textContent = text || (fromEnd
       ? `You've played all ${FREE_SEEDS.length} free ${name} puzzles. Unlock the full game for endless new ones.`
-      : "Get endless new puzzles on every difficulty.";
+      : "Get endless new puzzles on every difficulty.");
     $("buyBtn").textContent = `Unlock for ${STORE.price()}`;
     lockBusy(false);
     $("lock").hidden = false;
@@ -1040,14 +1087,15 @@ if (typeof document !== "undefined") (function () {
     // in the app, fetch the local price; it fills in once the store answers
     if (STORE.native) STORE.init().then(() => { $("buyBtn").textContent = `Unlock for ${STORE.price()}`; }, () => {});
   }
-  function hideLock() { $("lock").hidden = true; }
+  function hideLock() { $("lock").hidden = true; pendingCode = null; }
   function setUnlocked(v, note) {
     unlocked = v;
     store("strikethru.unlocked", v ? "1" : "0");
     updateLockUI();
+    const code = v ? pendingCode : null;
     hideLock();
     S.demoIdx = null;
-    newPuzzle();
+    if (code) playCode(code); else newPuzzle();
     if (note && !$("app").hidden) setMsg(note, "good");
   }
   // buy or restore through the store, keeping the dialog open with a note on failure
@@ -1193,6 +1241,63 @@ if (typeof document !== "undefined") (function () {
     if ((e.metaKey || e.ctrlKey) && e.key === "z") { e.preventDefault(); undo(); }
   });
 
+  // ----- sharing puzzles by number (full game only) -----
+  function playCode(c) {
+    if (!unlocked) { showLock(false, `Puzzle #${puzzleCode(c.diff, c.seed)} is part of the full game. Unlock it to play shared puzzles.`); pendingCode = c; return; }
+    $("diffSel").value = c.diff; store("strikethru.diff", String(c.diff)); syncDiff();
+    S.demoIdx = null;
+    newPuzzle(c.seed);
+    if ($("app").hidden) showGame(false);
+    setMsg(`Puzzle #${puzzleCode(c.diff, c.seed)} · ${DIFFS[c.diff].name}, par ${S.level.par}.`);
+  }
+  async function sharePuzzle() {
+    const L = S.level, code = puzzleCode(L.diff, L.seed), url = `${SITE_URL}?p=${code}`;
+    const text = `Can you solve Strikethru puzzle #${code}? ${DIFFS[L.diff].name}, par ${L.par}.`;
+    const capShare = STORE.native ? window.Capacitor?.Plugins?.Share : null;
+    try {
+      if (capShare) await capShare.share({ title: "Strikethru", text, url, dialogTitle: "Share this puzzle" });
+      else if (navigator.share) await navigator.share({ title: "Strikethru", text, url });
+      else { await navigator.clipboard.writeText(`${text} ${url}`); setMsg("Link copied. Paste it to a friend.", "good"); }
+    } catch (e) { /* the player closed the share sheet */ }
+  }
+  function openPid() { $("pidMenu").hidden = false; $("pidBtn").setAttribute("aria-expanded", "true"); $("shareOpt").focus({ preventScroll: true }); }
+  function closePid(focusBtn) {
+    if ($("pidMenu").hidden) return;
+    $("pidMenu").hidden = true; $("pidBtn").setAttribute("aria-expanded", "false");
+    if (focusBtn) $("pidBtn").focus({ preventScroll: true });
+  }
+  $("pidBtn").onclick = () => { SFX.ui?.(); HAPTIC.ui(); $("pidMenu").hidden ? openPid() : closePid(); };
+  document.addEventListener("pointerdown", e => { if (!e.target.closest(".puzzle-id")) closePid(); });
+  $("pidMenu").addEventListener("keydown", e => {
+    const opts = [...$("pidMenu").children], k = opts.indexOf(document.activeElement);
+    if (e.key === "ArrowDown") { e.preventDefault(); opts[Math.min(opts.length - 1, k + 1)].focus(); }
+    else if (e.key === "ArrowUp") { e.preventDefault(); opts[Math.max(0, k - 1)].focus(); }
+    else if (e.key === "Escape") closePid(true);
+    else if (e.key === "Tab") closePid();
+  });
+  $("shareOpt").onclick = () => { closePid(); SFX.ui?.(); HAPTIC.ui(); sharePuzzle(); };
+  function showEnter() { $("enterInput").value = ""; $("enterNote").textContent = ""; $("enter").hidden = false; $("enterInput").focus(); }
+  function hideEnter() { $("enter").hidden = true; }
+  $("enterOpt").onclick = () => { closePid(); SFX.ui?.(); HAPTIC.ui(); showEnter(); };
+  $("enterClose").onclick = hideEnter;
+  $("enter").addEventListener("click", e => { if (e.target === $("enter")) hideEnter(); });
+  document.addEventListener("keydown", e => { if (e.key === "Escape" && !$("enter").hidden) hideEnter(); });
+  $("enterForm").onsubmit = e => {
+    e.preventDefault();
+    const c = parseCode($("enterInput").value);
+    if (!c) { $("enterNote").textContent = "That isn't a puzzle number. It's 6 digits and starts with 1 to 4."; HAPTIC.bad?.(); return; }
+    hideEnter(); SFX.ui?.(); HAPTIC.ui();
+    playCode(c);
+  };
+  // a shared link (…/Strikethru/?p=348213) opens that puzzle
+  const sharedCode = (() => {
+    try {
+      const c = parseCode(new URLSearchParams(location.search).get("p"));
+      if (c) history.replaceState(null, "", location.pathname + location.hash);
+      return c;
+    } catch (e) { return null; }
+  })();
+
   function start(data) {
     const df = load("strikethru.diff");
     if (df && $("diffSel").querySelector(`[value="${df}"]`)) $("diffSel").value = df;
@@ -1207,6 +1312,7 @@ if (typeof document !== "undefined") (function () {
     updateLockUI();
     syncDiff();
     syncOwned();
+    if (sharedCode && !(data && data.seed)) playCode(sharedCode);
   }
   // title screen <-> game
   function showGame(animate = true) {
