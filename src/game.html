@@ -184,6 +184,12 @@ select { padding: 7px 12px; }
 .lock-actions { display: grid; gap: 8px; width: 100%; max-width: 260px; }
 .lock-actions button { padding: 13px 18px; font-size: 15px; }
 .lock-actions .primary { font-family: var(--display); font-weight: 700; font-size: 17px; }
+.lock-card p b { color: var(--ink); }
+.lock-diffs { display: flex; justify-content: center; gap: 8px; width: 100%; }
+.lock-diffs[hidden] { display: none; }
+.lock-diffs button { flex: 1 1 0; max-width: 120px; display: grid; gap: 1px; justify-items: center; padding: 8px 6px; border-radius: 14px; }
+.lock-diffs .name { font-weight: 600; font-size: 15px; }
+.lock-diffs .meta { font-family: var(--mono); font-size: 11px; color: var(--muted); }
 .lock-card .lock-note { font-size: 12px; font-family: var(--mono); }
 
 /* title screen */
@@ -327,6 +333,7 @@ h1.wordmark { margin-right: .7em; }
       <div class="lock-icon" aria-hidden="true"><svg viewBox="0 0 48 48"><rect x="11" y="21" width="26" height="19" rx="4"/><path d="M17 21v-5a7 7 0 0 1 14 0v5"/><circle cx="24" cy="30.5" r="2.4"/></svg></div>
       <h3 id="lockTitle">Unlock Strikethru</h3>
       <p id="lockText">Get endless new puzzles on every difficulty.</p>
+      <div class="lock-diffs" id="lockDiffs" hidden></div>
       <ul class="lock-perks">
         <li>Unlimited puzzles on Easy, Medium, Hard and Expert</li>
         <li>One-time purchase, yours to keep</li>
@@ -1103,10 +1110,25 @@ if (typeof document !== "undefined") (function () {
   }
   let pendingCode = null;   // a shared puzzle waiting for the player to unlock
   function showLock(fromEnd, text) {
-    const name = DIFFS[+$("diffSel").value].name;
-    $("lockText").textContent = text || (fromEnd
-      ? `You've played all ${FREE_SEEDS.length} free ${name} puzzles. Unlock the full game for endless new ones.`
-      : "Get endless new puzzles on every difficulty.");
+    const cur = +$("diffSel").value, name = DIFFS[cur].name;
+    // out of free puzzles on one difficulty: point to the others that still have some
+    const left = i => FREE_SEEDS.filter(sd => !progress[pkey(i, sd)]).length;
+    const others = fromEnd && !text ? DIFFS.map((d, i) => i).filter(i => i !== cur && left(i) > 0) : [];
+    const box = $("lockDiffs");
+    box.innerHTML = "";
+    others.forEach(i => {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.innerHTML = `<span class="name">${DIFFS[i].name}</span><span class="meta">${left(i)} free left</span>`;
+      b.onclick = () => { SFX.ui?.(); HAPTIC.ui(); hideLock(); $("diffSel").value = i; $("diffSel").dispatchEvent(new Event("change")); };
+      box.appendChild(b);
+    });
+    box.hidden = !others.length;
+    if (text) $("lockText").textContent = text;
+    else if (!fromEnd) $("lockText").textContent = "Get endless new puzzles on every difficulty.";
+    else $("lockText").innerHTML = others.length
+      ? `You've tried all the free <b>${name}</b> puzzles. Pick another difficulty below, or unlock the full game for endless new ones.`
+      : "You've tried all the free puzzles on every difficulty. Unlock the full game for endless new ones.";
     $("buyBtn").textContent = `Unlock for ${STORE.price()}`;
     lockBusy(false);
     $("lock").hidden = false;
