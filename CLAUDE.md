@@ -40,6 +40,7 @@ Michael works on a Windows PC with no Mac and tests on his iPhone. He is new to 
 
 Free: 5 fixed puzzles per difficulty (`FREE_SEEDS`, 20 total). A one-time **non-consumable** purchase unlocks endless generated puzzles.
 
+- Out of free puzzles on a difficulty, the unlock screen says "You've tried all the free **Easy** puzzles" (difficulty in bold) and offers buttons for the other difficulties that still have free ones left, above the purchase (Michael, 2026-12-09).
 - Web: the unlock is pretend (`PRICE_LABEL` "$2.99"); a "Back to free version (testing)" link relocks it.
 - App: the `STORE` module in `src/game.html` calls the RevenueCat Capacitor plugin through `window.Capacitor.Plugins.Purchases`. It shows the store's local price, buys, restores, and on launch re-checks ownership with the store. The testing relock link is hidden in the app.
 - IDs that must never change once uploaded: bundle ID `com.lonelightgames.strikethru`, product ID `strikethru_full_unlock`, RevenueCat entitlement `full`.
